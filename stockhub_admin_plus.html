@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StockHub — 5s Live Simulator</title>
+<style>
+:root{color-scheme:dark;--bg:#090d14;--panel:#111925;--line:#253246;--text:#eaf1fb;--muted:#91a2b9;--green:#20d98b;--red:#ff5268;--blue:#6aa9ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#17243a 0,#090d14 48%);font:14px/1.45 Inter,Segoe UI,Arial,sans-serif;color:var(--text)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px;border-bottom:1px solid var(--line);background:#0b111be8;position:sticky;top:0;z-index:5}
+.brand{font-weight:850;font-size:21px;letter-spacing:.3px}.brand span{color:var(--green)}.sub{color:var(--muted);font-size:12px}.live{color:var(--green);font-weight:700;font-size:12px}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px;box-shadow:0 0 10px var(--green)}
+main{max-width:1450px;margin:auto;padding:20px;display:grid;grid-template-columns:minmax(0,1.8fr) minmax(290px,1fr);gap:16px}
+.panel{background:linear-gradient(145deg,#131d2b,#0e1520);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 12px 40px #0002}.panelhead{padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line)}h2{font-size:15px;margin:0}select,input,button{font:inherit}select,input{background:#0b121d;border:1px solid #2a3a50;border-radius:9px;color:var(--text);padding:10px;outline:none}button{border:0;border-radius:9px;padding:10px 14px;font-weight:750;cursor:pointer;transition:filter .15s,transform .15s}button:hover{filter:brightness(1.12)}button:active{transform:scale(.98)}.buy{background:var(--green);color:#06150e}.sell{background:var(--red);color:#23060b}.secondary{background:#223047;color:var(--text);border:1px solid #344761}.priceblock{padding:18px 18px 8px;display:flex;align-items:end;gap:12px;flex-wrap:wrap}.price{font-size:34px;font-weight:800;letter-spacing:-1px}.change{font-weight:750;padding:4px 8px;border-radius:7px;background:#102e27;color:var(--green)}.change.down{background:#351a24;color:var(--red)}.chartwrap{padding:8px 10px 0}.chart{display:block;width:100%;height:390px}.chartlegend{padding:0 18px 16px;display:flex;gap:15px;flex-wrap:wrap;color:var(--muted);font-size:12px}.legenddot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}.side{display:flex;flex-direction:column;gap:16px}.balance{font-size:27px;font-weight:800;margin:8px 0}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px}.stat{padding:13px;border:1px solid var(--line);border-radius:12px;background:#0b121c}.stat small{display:block;color:var(--muted);margin-bottom:5px}.stat strong{font-size:17px}.tradeform{padding:16px;display:grid;gap:12px}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}.field input,.field select{width:100%}.tradebuttons{display:grid;grid-template-columns:1fr 1fr;gap:9px}.note{font-size:12px;color:var(--muted);padding:0 16px 16px}.holdings,.transactions{padding:0 16px 14px}.rowitem{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #202c3c}.rowitem:last-child{border-bottom:0}.ticker{font-weight:800}.company{font-size:11px;color:var(--muted)}.right{text-align:right}.positive{color:var(--green)}.negative{color:var(--red)}.empty{color:var(--muted);padding:18px 0;text-align:center}#adminPanel{border-color:#52698b}#adminPanel .panelhead{background:#172438}.dayreward{border:1px solid #2a3a50;border-radius:9px;padding:8px 4px;text-align:center;background:#0b121d;font-size:12px}.dayreward strong{display:block;font-size:13px;margin-top:3px}.dayreward.done{border-color:#20d98b;background:#102e27}.dayreward.today{border-color:#6aa9ff;background:#152641}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);padding:12px 18px;border:1px solid #39506d;background:#17263a;border-radius:12px;box-shadow:0 10px 35px #0008;z-index:10;display:none}.footer{max-width:1450px;padding:0 20px 24px;margin:auto;color:var(--muted);font-size:11px}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:12px}.chart{height:320px}header{padding:14px}.price{font-size:29px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand">STOCK<span>HUB</span> <span style="color:#91a2b9;font-size:12px;font-weight:600">SIMULATOR</span></div><div class="sub">Oefen met aandelen · virtueel geld</div></div><div class="live"><span class="dot"></span>KOERSUPDATE OM DE 5 SEC</div></header>
+
+<section class="panel" id="dailyPanel" style="max-width:1410px;margin:18px auto 0;border-color:#20d98b;box-shadow:0 0 22px #20d98b18">
+ <div class="panelhead" style="background:#10241f">
+  <h2 style="font-size:18px">🎁 DAILY CLAIM — DAGELIJKSE BELONING</h2>
+  <span class="live">1 CLAIM PER DAG</span>
+ </div>
+ <div style="padding:16px;display:grid;grid-template-columns:minmax(160px,1fr) minmax(0,3fr);gap:16px;align-items:center">
+  <div><div class="sub">Jouw volgende beloning</div><div style="font-size:30px;font-weight:850;color:#20d98b" id="dailyReward">€ 100,00</div><div class="sub" id="dailyStatus" style="margin-top:5px">Claim je dagbeloning en kom morgen terug.</div></div>
+  <div><div id="dailyDays" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin-bottom:12px"></div><button class="buy" id="claimButton" style="width:100%">CLAIM DAGELIJKSE BELONING</button></div>
+ </div>
+</section>
+<style>
+#dailyPanel .dayreward{border:1px solid #2a3a50;border-radius:9px;padding:9px 4px;text-align:center;background:#0b121d;font-size:12px}
+#dailyPanel .dayreward strong{display:block;font-size:13px;margin-top:3px}
+#dailyPanel .dayreward.done{border-color:#20d98b;background:#102e27}
+#dailyPanel .dayreward.today{border-color:#6aa9ff;background:#152641}
+@media(max-width:700px){#dailyPanel>div:last-child{grid-template-columns:1fr!important}#dailyDays{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+</style>
+
+<main>
+<section class="panel">
+ <div class="panelhead"><h2>Koersgrafiek</h2><select id="stockSelect" aria-label="Kies aandeel"></select></div>
+ <div class="priceblock"><div><div class="sub" id="company">Apple Inc.</div><div class="price" id="price">€ 190,00</div></div><div class="change" id="change">+0,00%</div></div>
+ <div class="chartwrap"><canvas class="chart" id="chart" width="1000" height="500"></canvas></div>
+ <div class="chartlegend"><span><i class="legenddot" style="background:#20d98b"></i>Koers stijgt</span><span><i class="legenddot" style="background:#ff5268"></i>Koers daalt</span></div>
+</section>
+<div class="side">
+ <section class="panel"><div class="panelhead"><h2>Jouw rekening</h2><button class="secondary" id="reset">Reset</button></div><div class="stats"><div class="stat"><small>Beschikbaar saldo</small><strong id="cash">€ 10.000,00</strong></div><div class="stat"><small>Portefeuillewaarde</small><strong id="portfolio">€ 0,00</strong></div><div class="stat"><small>Totale waarde</small><strong id="total">€ 10.000,00</strong></div><div class="stat"><small>Winst / verlies</small><strong id="pnl">€ 0,00</strong></div></div></section>
+ 
+<section class="panel" id="adminPanel">
+ <div class="panelhead"><h2>⚙ Admin Panel</h2><span class="sub">Koersrichting beheren</span></div>
+ <div class="tradeform">
+  <div class="field"><label for="adminStock">Voor welk aandeel?</label><select id="adminStock"><option value="ALL">Alle aandelen</option></select></div>
+  <div class="field"><label for="adminMode">Koersgedrag</label><select id="adminMode"><option value="auto">Automatisch</option><option value="up">Laten stijgen</option><option value="down">Laten zakken</option><option value="flat">Bijna gelijk houden</option></select></div>
+  <div class="field"><label for="adminStrength">Sterkte</label><select id="adminStrength"><option value="0.002">Rustig</option><option value="0.006" selected>Normaal</option><option value="0.012">Sterk</option></select></div>
+  <div class="field"><label for="adminVolatility">Volatiliteit</label><select id="adminVolatility"><option value="0.25">Laag</option><option value="1" selected>Normaal</option><option value="1.8">Hoog</option><option value="3">Extreem</option></select></div>
+  <div class="field"><label for="adminPattern">Koerspatroon</label><select id="adminPattern"><option value="random">Willekeurig</option><option value="trend">Trend volgen</option><option value="wave">Golfbeweging</option><option value="spike">Plotselinge pieken</option></select></div>
+  <div class="field"><label for="adminDuration">Duur van de instelling</label><select id="adminDuration"><option value="0">Tot ik het verander</option><option value="12">1 minuut</option><option value="60">5 minuten</option><option value="300">25 minuten</option></select></div>
+  <div class="field"><label for="adminChange">Extra koersverandering per update</label><select id="adminChange"><option value="0">Geen extra wijziging</option><option value="0.002">± 0,2%</option><option value="0.01">± 1%</option><option value="0.03">± 3%</option><option value="0.05">± 5%</option></select></div>
+  <button class="secondary" id="applyAdmin">Instellingen toepassen</button>
+  <button class="secondary" id="resetAdmin">Admininstellingen resetten</button>
+  <div class="note" style="padding:0">Dit verandert alleen de gesimuleerde oefenkoersen, niet de echte beurskoersen.</div>
+  <div class="stat"><small>Actieve instelling</small><strong id="adminStatus">Automatisch voor alle aandelen</strong></div>
+ </div>
+</section>
+<section class="panel"><div class="panelhead"><h2>Order plaatsen</h2><span class="sub">Virtueel</span></div><div class="tradeform"><div class="field"><label for="tradeStock">Aandeel</label><select id="tradeStock"></select></div><div class="field"><label for="quantity">Aantal stuks</label><input id="quantity" type="number" min="1" step="1" value="1"></div><div class="field"><label>Geschatte orderwaarde</label><strong id="orderValue">€ 190,00</strong></div><div class="tradebuttons"><button class="buy" id="buy">Kopen</button><button class="sell" id="sell">Verkopen</button></div></div><div class="note">Aankopen worden meteen verwerkt. Je saldo, posities en transacties veranderen direct.</div></section>
+ <section class="panel"><div class="panelhead"><h2>Jouw posities</h2></div><div class="holdings" id="holdings"><div class="empty">Je hebt nog geen aandelen gekocht.</div></div></section>
+ <section class="panel"><div class="panelhead"><h2>Recente transacties</h2></div><div class="transactions" id="transactions"><div class="empty">Nog geen transacties.</div></div></section>
+</div>
+</main><div class="footer">Educatieve simulatie. Bedrijfsnamen en tickers zijn echt, maar de prijzen en bewegingen in deze versie zijn gesimuleerd en zijn geen live beurskoersen. Elke 5 seconden wordt een nieuwe gesimuleerde candle toegevoegd. Geen echte orders.</div><div class="toast" id="toast"></div>
+<script>
+const stocks=[
+ {symbol:"AAPL",name:"Apple Inc.",price:192.40},{symbol:"MSFT",name:"Microsoft",price:425.20},{symbol:"NVDA",name:"NVIDIA",price:138.70},
+ {symbol:"TSLA",name:"Tesla",price:338.50},{symbol:"AMZN",name:"Amazon",price:219.30},{symbol:"GOOGL",name:"Alphabet",price:174.60},
+ {symbol:"META",name:"Meta Platforms",price:602.10},{symbol:"NFLX",name:"Netflix",price:945.80},{symbol:"AMD",name:"AMD",price:118.20},{symbol:"KO",name:"Coca-Cola",price:71.40}
+];
+let adminSettings={ALL:{mode:"auto",strength:0.006}};
+let cash=(()=>{try{const v=localStorage.getItem("stockhub_cash_v1");return v===null?10000:Number(v)||0;}catch(e){return 10000;}})(), holdings={}, transactions=[], selected="AAPL", baseline={}, histories={}, lastDirection={}, toastTimer;
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString("nl-BE",{style:"currency",currency:"EUR"});
+stocks.forEach(s=>{baseline[s.symbol]=s.price;histories[s.symbol]=Array.from({length:65},(_,i)=>s.price*(1+(Math.random()-.5)*.045));histories[s.symbol][64]=s.price;lastDirection[s.symbol]=1;});
+function fillSelects(){const admin=$("adminStock");admin.innerHTML='<option value="ALL">Alle aandelen</option>'+stocks.map(s=>`<option value="${s.symbol}">${s.symbol} — ${s.name}</option>`).join("");for(const id of ["stockSelect","tradeStock"]){const el=$(id);el.innerHTML=stocks.map(s=>`<option value="${s.symbol}">${s.symbol} — ${s.name}</option>`).join("");el.value=selected;}}
+function current(){return stocks.find(s=>s.symbol===selected)}
+function showToast(t){$("toast").textContent=t;$("toast").style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").style.display="none",2400)}
+function render(){try{localStorage.setItem("stockhub_cash_v1",String(cash));}catch(e){} const s=current(), pct=(s.price/baseline[selected]-1)*100;$("company").textContent=s.name+" · "+s.symbol;$("price").textContent=fmt(s.price);$("change").textContent=(pct>=0?"+":"")+pct.toFixed(2)+"%";$("change").classList.toggle("down",pct<0);$("cash").textContent=fmt(cash);let value=0,cost=0;for(const [sym,h] of Object.entries(holdings)){const st=stocks.find(x=>x.symbol===sym);value+=h.qty*st.price;cost+=h.qty*h.avg;}const total=cash+value,pnl=total-10000;$("portfolio").textContent=fmt(value);$("total").textContent=fmt(total);$("pnl").textContent=(pnl>0?"+":"")+fmt(pnl);$("pnl").className=pnl>=0?"positive":"negative";$("orderValue").textContent=fmt(s.price*Math.max(0,Number($("quantity").value)||0));renderHoldings();renderTransactions();drawChart();}
+function renderHoldings(){const el=$("holdings"),items=Object.entries(holdings).filter(([_,h])=>h.qty>0);if(!items.length){el.innerHTML='<div class="empty">Je hebt nog geen aandelen gekocht.</div>';return;}el.innerHTML=items.map(([sym,h])=>{const s=stocks.find(x=>x.symbol===sym),val=h.qty*s.price,p=(s.price-h.avg)*h.qty;return `<div class="rowitem"><div><div class="ticker">${sym} <span class="company">× ${h.qty}</span></div><div class="company">Gem. aankoop ${fmt(h.avg)}</div></div><div class="right"><div>${fmt(val)}</div><div class="${p>=0?'positive':'negative'}" style="font-size:12px">${p>=0?'+':''}${fmt(p)}</div></div></div>`}).join("")}
+function renderTransactions(){const el=$("transactions");if(!transactions.length){el.innerHTML='<div class="empty">Nog geen transacties.</div>';return;}el.innerHTML=transactions.slice(0,7).map(t=>`<div class="rowitem"><div><div class="ticker">${t.type} ${t.symbol}</div><div class="company">${t.qty} stuk(s) · ${t.time}</div></div><div class="right">${fmt(t.total)}</div></div>`).join("")}
+function trade(type){const sym=$("tradeStock").value,qty=Math.floor(Number($("quantity").value)),s=stocks.find(x=>x.symbol===sym);if(!Number.isFinite(qty)||qty<1){showToast("Vul een geldig aantal van minimaal 1 in.");return;}const total=s.price*qty;if(type==="BUY"){if(total>cash){showToast("Niet genoeg virtueel saldo. Je hebt "+fmt(cash)+" beschikbaar.");return;}const old=holdings[sym]||{qty:0,avg:0};holdings[sym]={qty:old.qty+qty,avg:(old.qty*old.avg+total)/(old.qty+qty)};cash-=total;transactions.unshift({type:"KOOP",symbol:sym,qty,total,time:new Date().toLocaleTimeString("nl-BE",{hour:"2-digit",minute:"2-digit",second:"2-digit"})});showToast("Gekocht: "+qty+" × "+sym+" voor "+fmt(total));}else{const old=holdings[sym];if(!old||old.qty<qty){showToast("Je hebt niet genoeg "+sym+" om te verkopen.");return;}old.qty-=qty;cash+=total;if(old.qty===0)delete holdings[sym];transactions.unshift({type:"VERKOOP",symbol:sym,qty,total,time:new Date().toLocaleTimeString("nl-BE",{hour:"2-digit",minute:"2-digit",second:"2-digit"})});showToast("Verkocht: "+qty+" × "+sym+" voor "+fmt(total));}render();}
+function drawChart(){const c=$("chart"),ctx=c.getContext("2d"),w=c.width,h=c.height,arr=histories[selected];ctx.clearRect(0,0,w,h);ctx.fillStyle="#0a111b";ctx.fillRect(0,0,w,h);const pad={l:22,r:82,t:24,b:36},cw=w-pad.l-pad.r,ch=h-pad.t-pad.b;let min=Math.min(...arr)*.997,max=Math.max(...arr)*1.003;const y=v=>pad.t+(max-v)/(max-min)*ch,x=i=>pad.l+i*cw/(arr.length-1);
+ctx.font="15px Segoe UI";ctx.strokeStyle="#202e40";ctx.lineWidth=1;for(let i=0;i<5;i++){let yy=pad.t+i*ch/4;ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(w-pad.r,yy);ctx.stroke();ctx.fillStyle="#8fa4bf";ctx.fillText((max-i*(max-min)/4).toFixed(2),w-pad.r+9,yy+5)}
+// Candles built from successive price points.
+for(let i=1;i<arr.length;i++){let open=arr[i-1],close=arr[i],xx=x(i),up=close>=open;ctx.strokeStyle=up?"#20d98b":"#ff5268";ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(xx,y(open));ctx.lineTo(xx,y(close));ctx.stroke();ctx.fillRect(xx-4,Math.min(y(open),y(close)),8,Math.max(3,Math.abs(y(open)-y(close))));}
+const last=arr[arr.length-1],prev=arr[arr.length-2];ctx.setLineDash([6,5]);ctx.strokeStyle="#6aa9ff";ctx.beginPath();ctx.moveTo(pad.l,y(last));ctx.lineTo(w-pad.r,y(last));ctx.stroke();ctx.setLineDash([]);ctx.fillStyle="#6aa9ff";ctx.fillRect(w-pad.r+2,y(last)-12,76,24);ctx.fillStyle="#06111e";ctx.font="bold 14px Segoe UI";ctx.fillText(last.toFixed(2),w-pad.r+7,y(last)+5);
+ctx.fillStyle="#8fa4bf";ctx.font="13px Segoe UI";ctx.fillText("laatste 5 min",pad.l,h-10);
+}
+let tickCount=0;
+function tick(){tickCount++;for(const s of stocks){
+ let setting=adminSettings[s.symbol]||adminSettings.ALL||{mode:"auto",strength:0.006};
+ if(setting.duration>0&&setting.until&&Date.now()>setting.until){delete adminSettings[s.symbol];if(!Object.keys(adminSettings).length)adminSettings.ALL={mode:"auto",strength:0.006};setting=adminSettings[s.symbol]||adminSettings.ALL||{mode:"auto",strength:0.006};}
+ const strength=(Number(setting.strength)||0.006)*(Number(setting.volatility)||1);
+ let move;
+ if(setting.pattern==="wave")move=Math.sin(tickCount/3)*strength*.5;
+ else if(setting.pattern==="spike")move=(Math.random()<.16?(Math.random()-.5)*strength*5:(Math.random()-.5)*strength*.3);
+ else if(setting.mode==="up")move=Math.random()*strength;
+ else if(setting.mode==="down")move=-Math.random()*strength;
+ else if(setting.mode==="flat")move=(Math.random()-.5)*strength*.12;
+ else if(setting.pattern==="trend")move=(lastDirection[s.symbol]||1)*Math.random()*strength;
+ else move=(Math.random()-.5)*strength;
+ move+= (Math.random()-.5)*(Number(setting.extra)||0);
+ s.price=Math.max(.5,s.price*(1+move));lastDirection[s.symbol]=s.price>=s.price/(1+move||1)?1:-1;
+ const a=histories[s.symbol];a.push(s.price);if(a.length>65)a.shift();
+ }render();}
+$("applyAdmin").addEventListener("click",()=>{
+ const target=$("adminStock").value,mode=$("adminMode").value,strength=Number($("adminStrength").value);
+ const setting={mode,strength,volatility:Number($("adminVolatility").value),pattern:$("adminPattern").value,duration:Number($("adminDuration").value),extra:Number($("adminChange").value),until:Date.now()+Number($("adminDuration").value)*5000};
+ if(target==="ALL"){adminSettings={ALL:setting};}else{adminSettings[target]=setting;}
+ const labels={auto:"Automatisch",up:"Stijgen",down:"Zakken",flat:"Bijna gelijk"};
+ $("adminStatus").textContent=(target==="ALL"?"Alle aandelen":target)+" — "+labels[mode]+", "+$("adminPattern").selectedOptions[0].text;
+ showToast("Admininstellingen toegepast: "+(target==="ALL"?"alle aandelen":target)+" · "+labels[mode]);
+});
+$("resetAdmin").addEventListener("click",()=>{adminSettings={ALL:{mode:"auto",strength:0.006,volatility:1,pattern:"random",duration:0,extra:0}};$("adminStock").value="ALL";$("adminMode").value="auto";$("adminStrength").value="0.006";$("adminVolatility").value="1";$("adminPattern").value="random";$("adminDuration").value="0";$("adminChange").value="0";$("adminStatus").textContent="Automatisch voor alle aandelen";showToast("Admininstellingen teruggezet.");});
+$("adminStock").addEventListener("change",()=>{const t=$("adminStock").value,s=adminSettings[t]||adminSettings.ALL||{mode:"auto",strength:0.006};$("adminMode").value=s.mode;$("adminStrength").value=String(s.strength);if(s.volatility)$("adminVolatility").value=String(s.volatility);if(s.pattern)$("adminPattern").value=s.pattern;if(s.duration!==undefined)$("adminDuration").value=String(s.duration);if(s.extra!==undefined)$("adminChange").value=String(s.extra);});
+$("stockSelect").addEventListener("change",e=>{selected=e.target.value;$("tradeStock").value=selected;render()});$("tradeStock").addEventListener("change",e=>{$("stockSelect").value=e.target.value;selected=e.target.value;render()});$("quantity").addEventListener("input",()=>{$("orderValue").textContent=fmt(current().price*Math.max(0,Number($("quantity").value)||0))});$("buy").addEventListener("click",()=>trade("BUY"));$("sell").addEventListener("click",()=>trade("SELL"));$("reset").addEventListener("click",()=>{if(!confirm("Alles resetten en opnieuw beginnen met € 10.000?"))return;cash=10000;holdings={};transactions=[];try{localStorage.removeItem("stockhub_cash_v1");localStorage.removeItem(DAILY_KEY);}catch(e){} render();renderDaily();showToast("Simulator gereset.");});
+
+const DAILY_REWARDS=[100,150,250,500,1000,1500,2500];
+const DAILY_KEY="stockhub_daily_claim_v1";
+function localDayKey(date=new Date()){return date.getFullYear()+"-"+String(date.getMonth()+1).padStart(2,"0")+"-"+String(date.getDate()).padStart(2,"0");}
+function dayDifference(a,b){const parse=s=>{const [y,m,d]=s.split("-").map(Number);return Date.UTC(y,m-1,d)};return Math.round((parse(b)-parse(a))/86400000);}
+function getDailyState(){try{return JSON.parse(localStorage.getItem(DAILY_KEY))||{streak:0,lastClaim:""};}catch(e){return {streak:0,lastClaim:""};}}
+function setDailyState(s){try{localStorage.setItem(DAILY_KEY,JSON.stringify(s));}catch(e){}}
+function renderDaily(){
+ const state=getDailyState(),today=localDayKey(),diff=state.lastClaim?dayDifference(state.lastClaim,today):999;
+ let streak=state.streak||0;
+ if(diff>1)streak=0;
+ const claimedToday=state.lastClaim===today;
+ const nextDay=claimedToday?Math.min(Math.max(streak,1),7):Math.min(streak+1,7);
+ const reward=DAILY_REWARDS[nextDay-1];
+ $("dailyReward").textContent=fmt(reward);
+ $("dailyStatus").textContent=claimedToday
+  ? (streak>=7?"Je hebt de volledige 7-daagse reeks geclaimd. Morgen begint de reeks opnieuw.":"Dag "+streak+" geclaimd! Kom morgen terug voor dag "+(streak+1)+".")
+  : "Dag "+nextDay+" van 7 — claim vandaag je beloning.";
+ $("claimButton").disabled=claimedToday;
+ $("claimButton").style.opacity=claimedToday?".55":"1";
+ $("claimButton").textContent=claimedToday?"Vandaag al geclaimd":"Claim € "+reward.toLocaleString("nl-BE");
+ $("dailyDays").innerHTML=DAILY_REWARDS.map((r,i)=>{
+   const n=i+1,done=claimedToday?n<=streak:n<=streak;
+   return `<div class="dayreward ${done?'done':n===nextDay?'today':''}">${done?'✓ ':'Dag '+n}<strong>€ ${r.toLocaleString("nl-BE")}</strong></div>`;
+ }).join("");
+}
+$("claimButton").addEventListener("click",()=>{
+ const today=localDayKey(),state=getDailyState(),diff=state.lastClaim?dayDifference(state.lastClaim,today):999;
+ if(state.lastClaim===today){showToast("Je hebt vandaag al geclaimd.");return;}
+ let streak;
+ if(!state.lastClaim||diff>1)streak=1;
+ else if(diff===1)streak=(state.streak%7)+1;
+ else streak=1;
+ const reward=DAILY_REWARDS[streak-1];
+ cash+=reward;
+ setDailyState({streak,lastClaim:today});
+ render();
+ renderDaily();
+ showToast("Daily Claim: € "+reward.toLocaleString("nl-BE")+" toegevoegd aan je saldo!");
+});
+
+fillSelects();render();renderDaily();setInterval(tick,5000);
+</script>
+</body></html>
